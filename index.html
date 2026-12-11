@@ -1,99 +1,202 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tic Tac Toe - Chaos Mode</title>
+
+  <title>PIXEL POP - Arcade Tic Tac Toe</title>
+
   <link rel="stylesheet" href="style.css">
+
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
+
 <body>
 
-  <main class="game-container">
+  <div class="scanlines"></div>
+  <div class="stars" id="stars"></div>
 
-    <header>
-      <p class="tag">PLAYER VS. MACHINE ✦</p>
-      <h1>TIC <span>✦</span> TAC TOE</h1>
-      <p class="subtitle">A tiny game. A very dramatic computer.</p>
+  <main class="arcade-container">
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+      <div class="brand">
+        <span class="brand-icon">✦</span>
+        PIXEL POP
+      </div>
+
+      <button id="soundBtn" class="sound-btn">
+        🔊 SOUND ON
+      </button>
+
     </header>
 
-    <section class="game-card">
+    <!-- INTRO -->
 
-      <div class="top-bar">
-        <label for="difficulty">CHOOSE BOT MOOD:</label>
-        <select id="difficulty">
-          <option value="easy">🌱 Easy peasy</option>
-          <option value="medium" selected>😼 Medium menace</option>
-          <option value="hard">👑 Hard mode</option>
-        </select>
-      </div>
+    <section class="hero">
 
-      <div class="players">
-        <div class="player active" id="humanPlayer">
-          <span class="avatar">✿</span>
-          <div>
-            <strong>YOU</strong>
-            <small>Player 1 · X</small>
-          </div>
-        </div>
+      <div class="hero-tag">★ INSERT COIN TO PLAY ★</div>
 
-        <span class="versus">VS</span>
+      <h1>
+        TIC TAC
+        <span>TOE!</span>
+      </h1>
 
-        <div class="player" id="computerPlayer">
-          <span class="avatar bot">🤖</span>
-          <div>
-            <strong>THE BOT</strong>
-            <small>Computer · O</small>
-          </div>
-        </div>
-      </div>
+      <p class="hero-description">
+        A tiny game. A HUGE battle.
+      </p>
 
-      <p class="status" id="status">Your move, superstar! ✨</p>
-
-      <div class="board" id="board">
-        <button class="cell" data-index="0"></button>
-        <button class="cell" data-index="1"></button>
-        <button class="cell" data-index="2"></button>
-        <button class="cell" data-index="3"></button>
-        <button class="cell" data-index="4"></button>
-        <button class="cell" data-index="5"></button>
-        <button class="cell" data-index="6"></button>
-        <button class="cell" data-index="7"></button>
-        <button class="cell" data-index="8"></button>
-      </div>
-
-      <div class="result hidden" id="result">
-        <div class="result-emoji" id="resultEmoji">🎉</div>
-        <h2 id="resultTitle">YOU WIN!</h2>
-        <p id="resultMessage"></p>
-        <button id="playAgain">PLAY AGAIN ↗</button>
-      </div>
-
-      <div class="scoreboard">
-        <div class="score pink">
-          <span>✿</span>
-          <small>YOUR WINS</small>
-          <strong id="humanScore">0</strong>
-        </div>
-
-        <div class="score purple">
-          <span>☯</span>
-          <small>DRAWS</small>
-          <strong id="drawScore">0</strong>
-        </div>
-
-        <div class="score blue">
-          <span>🤖</span>
-          <small>BOT WINS</small>
-          <strong id="computerScore">0</strong>
-        </div>
+      <div class="hero-decoration">
+        <span>♥</span>
+        <span>★</span>
+        <span>♦</span>
+        <span>★</span>
+        <span>♥</span>
       </div>
 
     </section>
 
-    <footer>MADE FOR FUN ✦ NO MERCY, LITTLE HUMAN</footer>
+    <!-- SCOREBOARD -->
+
+    <section class="scoreboard">
+
+      <div class="score-card player-card">
+        <span class="score-icon">😎</span>
+        <p>PLAYER 1</p>
+        <strong id="playerScore">0</strong>
+      </div>
+
+      <div class="score-card draw-card">
+        <span class="score-icon">🤝</span>
+        <p>DRAWS</p>
+        <strong id="drawScore">0</strong>
+      </div>
+
+      <div class="score-card robot-card">
+        <span class="score-icon">🤖</span>
+        <p>BOT 3000</p>
+        <strong id="robotScore">0</strong>
+      </div>
+
+    </section>
+
+    <!-- DIFFICULTY -->
+
+    <section class="difficulty-section">
+
+      <p class="section-label">SELECT YOUR LEVEL</p>
+
+      <div class="difficulty-buttons">
+
+        <button class="difficulty active" data-level="easy">
+          🍬 EASY
+        </button>
+
+        <button class="difficulty" data-level="medium">
+          ⚡ MEDIUM
+        </button>
+
+        <button class="difficulty" data-level="hard">
+          👾 HARD
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- GAME -->
+
+    <section class="game-panel">
+
+      <div class="panel-top">
+
+        <div class="robot-character" id="robotAvatar">
+          <div class="robot-eyes">
+            <span></span>
+            <span></span>
+          </div>
+          <div class="robot-mouth"></div>
+        </div>
+
+        <div class="robot-dialog">
+
+          <span class="robot-label">BOT-3000 SAYS:</span>
+
+          <p id="statusText">
+            Hey human! Ready to lose? 👾
+          </p>
+
+        </div>
+
+        <div class="online-indicator">
+          <span></span>
+          ONLINE
+        </div>
+
+      </div>
+
+      <div class="game-info">
+        <span>PLAYER <b class="x-color">X</b></span>
+        <span class="vs">VS</span>
+        <span>ROBOT <b class="o-color">O</b></span>
+      </div>
+
+      <div class="board" id="board">
+
+        <button class="cell" data-index="0"></button>
+        <button class="cell" data-index="1"></button>
+        <button class="cell" data-index="2"></button>
+
+        <button class="cell" data-index="3"></button>
+        <button class="cell" data-index="4"></button>
+        <button class="cell" data-index="5"></button>
+
+        <button class="cell" data-index="6"></button>
+        <button class="cell" data-index="7"></button>
+        <button class="cell" data-index="8"></button>
+
+      </div>
+
+      <div class="result-area" id="resultArea">
+
+        <div class="result-emoji" id="resultEmoji">🏆</div>
+
+        <h2 id="resultTitle">YOU ROCK!</h2>
+
+        <p id="resultMessage">
+          The arcade legend is here!
+        </p>
+
+      </div>
+
+      <button id="restartBtn" class="restart-btn">
+        <span>↻</span> PLAY AGAIN
+      </button>
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer>
+
+      <div class="footer-line"></div>
+
+      <p>POWERED BY PIXELS & CHAOS</p>
+
+      <p class="footer-small">
+        MADE WITH ♥ FOR GAMERS
+      </p>
+
+    </footer>
 
   </main>
 
+  <div id="particleContainer"></div>
+
   <script src="script.js"></script>
+
 </body>
 </html>

@@ -1,32 +1,60 @@
 
-// ======================================
-// TIC TAC TOE AI - CUTE EDITION
-// ======================================
+// =====================================
+// PIXEL POP - TIC TAC TOE
+// =====================================
 
-// HTML Elements
+// ELEMENTS
+
 const cells = document.querySelectorAll(".cell");
-const statusText = document.getElementById("status");
-const difficulty = document.getElementById("difficulty");
+const restartBtn = document.getElementById("restartBtn");
+const soundBtn = document.getElementById("soundBtn");
 
-const resultPanel = document.getElementById("result");
+const statusText = document.getElementById("statusText");
+const robotAvatar = document.getElementById("robotAvatar");
+
+const resultArea = document.getElementById("resultArea");
+const resultEmoji = document.getElementById("resultEmoji");
 const resultTitle = document.getElementById("resultTitle");
 const resultMessage = document.getElementById("resultMessage");
-const resultEmoji = document.getElementById("resultEmoji");
-const playAgain = document.getElementById("playAgain");
 
-const humanScoreText = document.getElementById("humanScore");
-const computerScoreText = document.getElementById("computerScore");
+const playerScoreText = document.getElementById("playerScore");
+const robotScoreText = document.getElementById("robotScore");
 const drawScoreText = document.getElementById("drawScore");
 
-const humanPlayer = document.getElementById("humanPlayer");
-const computerPlayer = document.getElementById("computerPlayer");
+const particleContainer = document.getElementById("particleContainer");
 
-// Players
-const HUMAN = "X";
-const COMPUTER = "O";
+const difficultyButtons = document.querySelectorAll(".difficulty");
 
-// Winning combinations
-const winningLines = [
+
+// =====================================
+// GAME VARIABLES
+// =====================================
+
+const PLAYER = "X";
+const ROBOT = "O";
+
+let board = ["", "", "", "", "", "", "", "", ""];
+
+let gameOver = false;
+let robotThinking = false;
+
+let difficulty = "easy";
+let soundEnabled = true;
+
+let playerScore = Number(localStorage.getItem("pixelPlayer")) || 0;
+let robotScore = Number(localStorage.getItem("pixelRobot")) || 0;
+let drawScore = Number(localStorage.getItem("pixelDraw")) || 0;
+
+playerScoreText.textContent = playerScore;
+robotScoreText.textContent = robotScore;
+drawScoreText.textContent = drawScore;
+
+
+// =====================================
+// WINNING COMBINATIONS
+// =====================================
+
+const winningCombinations = [
   [0, 1, 2],
   [3, 4, 5],
   [6, 7, 8],
@@ -37,384 +65,781 @@ const winningLines = [
   [2, 4, 6]
 ];
 
-// Funny messages
-const messages = {
-  win: [
-    "WAIT... YOU ACTUALLY WON?!",
-    "OKAY, YOU GOT LUCKY!",
-    "IMPOSSIBLE. I'M REPORTING THIS. 🚨",
-    "FINE. YOU'RE NOT THAT BAD.",
-    "ENJOY YOUR 5 SECONDS OF GLORY!",
-    "I LET YOU WIN. OBVIOUSLY.",
-    "NOOO! MY PERFECT RECORD!",
-    "HACKER DETECTED! 💀"
-  ],
 
-  lose: [
-    "YOU LOSE, IDIOT! 💀",
-    "HAHAHA! SKILL ISSUE!",
-    "BRO, ARE YOU EVEN TRYING?",
-    "I'M LITERALLY JUST A COMPUTER!",
-    "THAT WAS EMBARRASSING...",
-    "GO TOUCH SOME GRASS. 🌱",
-    "MY GRANDMA PLAYS BETTER!",
-    "DON'T CRY. IT'S JUST A GAME!"
-  ],
+// =====================================
+// RANDOM FUNNY MESSAGES
+// =====================================
 
-  draw: [
-    "BORING! NOBODY WON!",
-    "WE BOTH SUCK. 💀",
-    "WHAT A WASTE OF MY PROCESSING POWER!",
-    "ARE WE PLAYING OR JUST DECORATING THE BOARD?",
-    "TRUCE, HUMAN?",
-    "NOT BAD... FOR A HUMAN.",
-    "THIS IS AWKWARD."
-  ]
-};
+const winMessages = [
+  "YOU ARE THE MAIN CHARACTER! 👑",
+  "ABSOLUTE PIXEL LEGEND!",
+  "BOT.exe HAS STOPPED WORKING 💀",
+  "SLAY! YOU OWN THIS ARCADE!",
+  "HUMANITY: 1 - ROBOT: 0",
+  "THAT WAS A PRO GAMER MOVE!",
+  "THE CROWN IS YOURS! 👑",
+  "TOO HOT TO HANDLE!",
+  "YOU JUST BROKE THE MATRIX!",
+  "SOMEONE CALL THE GAMING POLICE!"
+];
 
-// Game variables
-let board = ["", "", "", "", "", "", "", "", ""];
-let gameOver = false;
+const loseMessages = [
+  "BOT DIFF! GET REKT! 🤖",
+  "SKILL ISSUE? JUST KIDDING!",
+  "THE ROBOT IS BUILT DIFFERENT 💀",
+  "GAME OVER, BESTIE!",
+  "HUMAN BRAIN NEEDS AN UPDATE!",
+  "THE ROBOT SAID: EASY PEASY!",
+  "404: YOUR VICTORY NOT FOUND!",
+  "OUCH! THAT WAS PERSONAL!",
+  "BOT-3000 IS FLEXING RN!",
+  "BETTER LUCK NEXT ROUND!"
+];
 
-let humanScore = 0;
-let computerScore = 0;
-let drawScore = 0;
+const drawMessages = [
+  "TWO LEGENDS, ZERO WINNERS!",
+  "PEACE WAS NEVER AN OPTION 🤝",
+  "THE PLOT TWIST IS CRAZY!",
+  "WE LOVE A TIE MOMENT!",
+  "DRAW? THAT'S KINDA ICONIC!",
+  "NOBODY WON. DRAMA WON.",
+  "THE UNIVERSE IS CONFUSED!",
+  "BESTIES WITH NO WINNER!"
+];
 
-// Random funny message
-function randomMessage(type) {
-  const options = messages[type];
-
-  const randomIndex = Math.floor(
-    Math.random() * options.length
-  );
-
-  return options[randomIndex];
+function randomMessage(messages) {
+  return messages[Math.floor(Math.random() * messages.length)];
 }
 
-// Highlight current player
-function setTurn(isHumanTurn) {
-  humanPlayer.classList.toggle("active", isHumanTurn);
-  computerPlayer.classList.toggle("active", !isHumanTurn);
-}
 
-// Check winner
-function getWinner(currentBoard) {
-  for (const line of winningLines) {
-    const [a, b, c] = line;
+// =====================================
+// SOUND EFFECTS
+// =====================================
 
-    if (
-      currentBoard[a] &&
-      currentBoard[a] === currentBoard[b] &&
-      currentBoard[a] === currentBoard[c]
-    ) {
-      return {
-        winner: currentBoard[a],
-        line: line
-      };
+let audioContext = null;
+
+function playSound(frequency, duration = 0.12, type = "square") {
+
+  if (!soundEnabled) return;
+
+  try {
+
+    audioContext = audioContext || new (
+      window.AudioContext || window.webkitAudioContext
+    )();
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
     }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = type;
+
+    oscillator.frequency.setValueAtTime(
+      frequency,
+      audioContext.currentTime
+    );
+
+    gain.gain.setValueAtTime(
+      0.08,
+      audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      audioContext.currentTime + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+
+  } catch (error) {
+    console.log("Sound unavailable.");
+  }
+}
+
+function playWinSound() {
+
+  [523, 659, 784, 1047, 1318].forEach((frequency, index) => {
+
+    setTimeout(() => {
+      playSound(frequency, 0.25);
+    }, index * 120);
+
+  });
+
+}
+
+function playLoseSound() {
+
+  [450, 350, 260, 180].forEach((frequency, index) => {
+
+    setTimeout(() => {
+      playSound(frequency, 0.3, "sawtooth");
+    }, index * 140);
+
+  });
+
+}
+
+function playDrawSound() {
+
+  [440, 520, 440].forEach((frequency, index) => {
+
+    setTimeout(() => {
+      playSound(frequency, 0.2);
+    }, index * 180);
+
+  });
+
+}
+
+
+// SOUND BUTTON
+
+soundBtn.addEventListener("click", () => {
+
+  soundEnabled = !soundEnabled;
+
+  soundBtn.textContent = soundEnabled
+    ? "🔊 SOUND ON"
+    : "🔇 SOUND OFF";
+
+  if (soundEnabled) {
+    playSound(700);
+  }
+
+});
+
+
+// =====================================
+// STAR BACKGROUND
+// =====================================
+
+const starsContainer = document.getElementById("stars");
+
+for (let i = 0; i < 35; i++) {
+
+  const star = document.createElement("span");
+
+  star.className = "star";
+
+  star.textContent = Math.random() > 0.5 ? "✦" : "✧";
+
+  star.style.left = Math.random() * 100 + "%";
+  star.style.top = Math.random() * 100 + "%";
+
+  star.style.fontSize = (8 + Math.random() * 15) + "px";
+
+  star.style.animationDelay = Math.random() * 3 + "s";
+
+  starsContainer.appendChild(star);
+
+}
+
+
+// =====================================
+// PARTICLE EFFECT
+// =====================================
+
+function createParticles(symbols) {
+
+  const centerX = window.innerWidth / 2;
+  const centerY = window.innerHeight / 2;
+
+  for (let i = 0; i < 35; i++) {
+
+    const particle = document.createElement("span");
+
+    particle.className = "particle";
+
+    particle.textContent =
+      symbols[Math.floor(Math.random() * symbols.length)];
+
+    particle.style.left = centerX + "px";
+    particle.style.top = centerY + "px";
+
+    particle.style.setProperty(
+      "--moveX",
+      (Math.random() - 0.5) * 500 + "px"
+    );
+
+    particle.style.setProperty(
+      "--moveY",
+      (Math.random() - 0.5) * 500 + "px"
+    );
+
+    particleContainer.appendChild(particle);
+
+    setTimeout(() => {
+      particle.remove();
+    }, 1300);
+
+  }
+
+}
+
+
+// =====================================
+// ROBOT REACTIONS
+// =====================================
+
+function updateRobot(message, emoji = null) {
+
+  statusText.textContent = message;
+
+  if (emoji) {
+    robotAvatar.innerHTML = emoji;
+  }
+
+}
+
+function resetRobot() {
+
+  robotAvatar.innerHTML = `
+    <div class="robot-eyes">
+      <span></span>
+      <span></span>
+    </div>
+    <div class="robot-mouth"></div>
+  `;
+
+}
+
+
+// =====================================
+// CHECK WINNER
+// =====================================
+
+function checkWinner(currentBoard, player) {
+
+  return winningCombinations.some(combination => {
+
+    return combination.every(index => {
+      return currentBoard[index] === player;
+    });
+
+  });
+
+}
+
+
+// GET EMPTY CELLS
+
+function getEmptyCells(currentBoard) {
+
+  return currentBoard
+    .map((value, index) => value === "" ? index : null)
+    .filter(index => index !== null);
+
+}
+
+
+// =====================================
+// MAKE MOVE
+// =====================================
+
+function makeMove(index, player) {
+
+  board[index] = player;
+
+  const cell = cells[index];
+
+  cell.textContent = player;
+
+  cell.classList.add(player.toLowerCase(), "pop");
+
+  cell.disabled = true;
+
+  playSound(player === PLAYER ? 650 : 420);
+
+}
+
+
+// =====================================
+// PLAYER TURN
+// =====================================
+
+cells.forEach(cell => {
+
+  cell.addEventListener("click", () => {
+
+    const index = Number(cell.dataset.index);
+
+    if (gameOver || robotThinking || board[index] !== "") {
+      return;
+    }
+
+    makeMove(index, PLAYER);
+
+    if (finishIfNeeded()) return;
+
+    robotThinking = true;
+
+    updateRobot("Hmm... calculating your defeat! 🤔");
+
+    robotAvatar.innerHTML = "🤔";
+
+    setTimeout(() => {
+
+      if (gameOver) return;
+
+      robotMove();
+
+      if (finishIfNeeded()) {
+        robotThinking = false;
+        return;
+      }
+
+      robotThinking = false;
+
+      updateRobot("Your turn, human! 😎");
+
+      robotAvatar.innerHTML = "😎";
+
+    }, 650);
+
+  });
+
+});
+
+
+// =====================================
+// EASY MODE
+// =====================================
+
+function getRandomMove() {
+
+  const emptyCells = getEmptyCells(board);
+
+  return emptyCells[
+    Math.floor(Math.random() * emptyCells.length)
+  ];
+
+}
+
+
+// =====================================
+// MEDIUM MODE
+// 45% RANDOM MISTAKES
+// =====================================
+
+function getMediumMove() {
+
+  // 45% chance of a random move
+
+  if (Math.random() < 0.45) {
+
+    return getRandomMove();
+
+  }
+
+  // Try to win
+
+  const winningMove = findWinningMove(ROBOT);
+
+  if (winningMove !== null) {
+    return winningMove;
+  }
+
+  // Block the player
+
+  const blockingMove = findWinningMove(PLAYER);
+
+  if (blockingMove !== null) {
+    return blockingMove;
+  }
+
+  return getRandomMove();
+
+}
+
+
+// =====================================
+// FIND WINNING MOVE
+// =====================================
+
+function findWinningMove(player) {
+
+  const emptyCells = getEmptyCells(board);
+
+  for (let index of emptyCells) {
+
+    const temporaryBoard = [...board];
+
+    temporaryBoard[index] = player;
+
+    if (checkWinner(temporaryBoard, player)) {
+
+      return index;
+
+    }
+
   }
 
   return null;
+
 }
 
-// Finish game
-function finishGame(type, winningLine = []) {
+
+// =====================================
+// HARD MODE
+// MINIMAX ALGORITHM
+// =====================================
+
+function minimax(currentBoard, isMaximizing, depth) {
+
+  if (checkWinner(currentBoard, ROBOT)) {
+    return 10 - depth;
+  }
+
+  if (checkWinner(currentBoard, PLAYER)) {
+    return depth - 10;
+  }
+
+  const emptyCells = getEmptyCells(currentBoard);
+
+  if (emptyCells.length === 0) {
+    return 0;
+  }
+
+  if (isMaximizing) {
+
+    let bestScore = -Infinity;
+
+    for (let index of emptyCells) {
+
+      currentBoard[index] = ROBOT;
+
+      const score = minimax(currentBoard, false, depth + 1);
+
+      currentBoard[index] = "";
+
+      bestScore = Math.max(bestScore, score);
+
+    }
+
+    return bestScore;
+
+  } else {
+
+    let bestScore = Infinity;
+
+    for (let index of emptyCells) {
+
+      currentBoard[index] = PLAYER;
+
+      const score = minimax(currentBoard, true, depth + 1);
+
+      currentBoard[index] = "";
+
+      bestScore = Math.min(bestScore, score);
+
+    }
+
+    return bestScore;
+
+  }
+
+}
+
+
+function getBestMove() {
+
+  const emptyCells = getEmptyCells(board);
+
+  let bestScore = -Infinity;
+  let bestMoves = [];
+
+  for (let index of emptyCells) {
+
+    board[index] = ROBOT;
+
+    const score = minimax(board, false, 0);
+
+    board[index] = "";
+
+    if (score > bestScore) {
+
+      bestScore = score;
+
+      bestMoves = [index];
+
+    } else if (score === bestScore) {
+
+      bestMoves.push(index);
+
+    }
+
+  }
+
+  return bestMoves[
+    Math.floor(Math.random() * bestMoves.length)
+  ];
+
+}
+
+
+// =====================================
+// ROBOT MOVE
+// =====================================
+
+function robotMove() {
+
+  const emptyCells = getEmptyCells(board);
+
+  if (emptyCells.length === 0) return;
+
+  let chosenMove;
+
+  if (difficulty === "easy") {
+
+    chosenMove = getRandomMove();
+
+  } else if (difficulty === "medium") {
+
+    chosenMove = getMediumMove();
+
+  } else {
+
+    chosenMove = getBestMove();
+
+  }
+
+  makeMove(chosenMove, ROBOT);
+
+}
+
+
+// =====================================
+// FINISH GAME
+// =====================================
+
+function finishIfNeeded() {
+
+  if (checkWinner(board, PLAYER)) {
+
+    endGame("win");
+
+    return true;
+
+  }
+
+  if (checkWinner(board, ROBOT)) {
+
+    endGame("lose");
+
+    return true;
+
+  }
+
+  if (getEmptyCells(board).length === 0) {
+
+    endGame("draw");
+
+    return true;
+
+  }
+
+  return false;
+
+}
+
+
+// =====================================
+// HIGHLIGHT WINNING CELLS
+// =====================================
+
+function highlightWinningCells(player) {
+
+  for (let combination of winningCombinations) {
+
+    const won = combination.every(index => {
+      return board[index] === player;
+    });
+
+    if (won) {
+
+      combination.forEach(index => {
+        cells[index].classList.add("winner");
+      });
+
+      break;
+
+    }
+
+  }
+
+}
+
+
+// =====================================
+// END GAME
+// =====================================
+
+function endGame(result) {
+
   gameOver = true;
 
   cells.forEach(cell => {
     cell.disabled = true;
   });
 
-  // Highlight winning cells
-  winningLine.forEach(index => {
-    cells[index].classList.add("winning");
-  });
+  resultArea.classList.add("show");
 
-  if (type === "win") {
-    humanScore++;
+  if (result === "win") {
 
-    resultTitle.textContent = "YOU WIN!";
-    resultEmoji.textContent = "🏆";
-    statusText.textContent = "Well, look at you! ✨";
+    playerScore++;
 
-  } else if (type === "lose") {
-    computerScore++;
+    playerScoreText.textContent = playerScore;
 
-    resultTitle.textContent = "YOU LOSE!";
+    resultEmoji.textContent = "👑";
+
+    resultTitle.textContent = randomMessage(winMessages);
+
+    resultMessage.textContent =
+      "You just conquered the arcade. ICONIC!";
+
+    updateRobot("NOOO! THAT WAS UNFAIR! 😭", "😭");
+
+    highlightWinningCells(PLAYER);
+
+    createParticles(["⭐", "💖", "✨", "👑", "🎉"]);
+
+    playWinSound();
+
+  }
+
+  else if (result === "lose") {
+
+    robotScore++;
+
+    robotScoreText.textContent = robotScore;
+
     resultEmoji.textContent = "🤖";
-    statusText.textContent = "The bot is feeling VERY smug.";
 
-  } else {
+    resultTitle.textContent = randomMessage(loseMessages);
+
+    resultMessage.textContent =
+      "The robot is feeling unstoppable!";
+
+    updateRobot("BEEP BOOP! I AM THE KING! 😎", "😎");
+
+    highlightWinningCells(ROBOT);
+
+    createParticles(["💀", "⚡", "🤖", "✨"]);
+
+    playLoseSound();
+
+  }
+
+  else {
+
     drawScore++;
 
-    resultTitle.textContent = "IT'S A DRAW!";
+    drawScoreText.textContent = drawScore;
+
     resultEmoji.textContent = "🤝";
-    statusText.textContent = "Nobody gets bragging rights.";
+
+    resultTitle.textContent = randomMessage(drawMessages);
+
+    resultMessage.textContent =
+      "That was one legendary battle!";
+
+    updateRobot("WAIT... WHAT JUST HAPPENED? 🤨", "🤨");
+
+    createParticles(["🤝", "⭐", "✨", "💫"]);
+
+    playDrawSound();
+
   }
 
-  resultMessage.textContent = randomMessage(type);
+  // Save scores
 
-  humanScoreText.textContent = humanScore;
-  computerScoreText.textContent = computerScore;
-  drawScoreText.textContent = drawScore;
+  localStorage.setItem("pixelPlayer", playerScore);
+  localStorage.setItem("pixelRobot", robotScore);
+  localStorage.setItem("pixelDraw", drawScore);
 
-  resultPanel.classList.remove("hidden");
-
-  setTurn(false);
 }
 
-// Check game result
-function checkGameEnd() {
-  const result = getWinner(board);
 
-  if (result) {
-    if (result.winner === HUMAN) {
-      finishGame("win", result.line);
-    } else {
-      finishGame("lose", result.line);
-    }
+// =====================================
+// RESTART GAME
+// =====================================
 
-    return true;
-  }
+function restartGame() {
 
-  if (board.every(cell => cell !== "")) {
-    finishGame("draw");
-    return true;
-  }
-
-  return false;
-}
-
-// Make a move
-function makeMove(index, player) {
-  if (board[index] !== "" || gameOver) {
-    return;
-  }
-
-  board[index] = player;
-
-  cells[index].textContent = player;
-  cells[index].classList.add(player.toLowerCase());
-
-  // Cute pop animation
-  cells[index].classList.remove("pop-in");
-
-  void cells[index].offsetWidth;
-
-  cells[index].classList.add("pop-in");
-
-  cells[index].disabled = true;
-}
-
-// Find empty cells
-function availableMoves(currentBoard) {
-  return currentBoard
-    .map((value, index) => value === "" ? index : -1)
-    .filter(index => index !== -1);
-}
-
-// Find winning move
-function findWinningMove(player) {
-  for (const index of availableMoves(board)) {
-    const copy = [...board];
-
-    copy[index] = player;
-
-    if (getWinner(copy)) {
-      return index;
-    }
-  }
-
-  return -1;
-}
-
-// Easy difficulty
-function easyMove() {
-  const moves = availableMoves(board);
-
-  const randomIndex = Math.floor(
-    Math.random() * moves.length
-  );
-
-  return moves[randomIndex];
-}
-
-// Medium difficulty
-function mediumMove() {
-  let move = findWinningMove(COMPUTER);
-
-  if (move !== -1) {
-    return move;
-  }
-
-  move = findWinningMove(HUMAN);
-
-  if (move !== -1) {
-    return move;
-  }
-
-  if (board[4] === "") {
-    return 4;
-  }
-
-  const corners = [0, 2, 6, 8].filter(
-    index => board[index] === ""
-  );
-
-  if (corners.length > 0) {
-    return corners[
-      Math.floor(Math.random() * corners.length)
-    ];
-  }
-
-  return easyMove();
-}
-
-// Hard difficulty - Minimax
-function minimax(currentBoard, isMaximizing) {
-  const result = getWinner(currentBoard);
-
-  if (result?.winner === COMPUTER) {
-    return { score: 10 };
-  }
-
-  if (result?.winner === HUMAN) {
-    return { score: -10 };
-  }
-
-  if (currentBoard.every(cell => cell !== "")) {
-    return { score: 0 };
-  }
-
-  const moves = [];
-
-  for (const index of availableMoves(currentBoard)) {
-    currentBoard[index] = isMaximizing
-      ? COMPUTER
-      : HUMAN;
-
-    const outcome = minimax(
-      currentBoard,
-      !isMaximizing
-    );
-
-    moves.push({
-      index: index,
-      score: outcome.score
-    });
-
-    currentBoard[index] = "";
-  }
-
-  if (isMaximizing) {
-    return moves.reduce((best, move) =>
-      move.score > best.score ? move : best,
-      { score: -Infinity }
-    );
-  }
-
-  return moves.reduce((best, move) =>
-    move.score < best.score ? move : best,
-    { score: Infinity }
-  );
-}
-
-// Get hard move
-function hardMove() {
-  return minimax([...board], true).index;
-}
-
-// Choose computer move
-function chooseComputerMove() {
-  if (difficulty.value === "easy") {
-    return easyMove();
-  }
-
-  if (difficulty.value === "medium") {
-    return mediumMove();
-  }
-
-  return hardMove();
-}
-
-// Human makes a move
-function handleHumanMove(event) {
-  const index = Number(event.currentTarget.dataset.index);
-
-  if (gameOver || board[index] !== "") {
-    return;
-  }
-
-  makeMove(index, HUMAN);
-
-  if (checkGameEnd()) {
-    return;
-  }
-
-  setTurn(false);
-
-  statusText.textContent = "The bot is plotting... 🤔";
-
-  cells.forEach(cell => {
-    cell.disabled = true;
-  });
-
-  // Computer thinks before moving
-  window.setTimeout(() => {
-    if (gameOver) {
-      return;
-    }
-
-    const move = chooseComputerMove();
-
-    if (move !== -1) {
-      makeMove(move, COMPUTER);
-    }
-
-    if (!checkGameEnd()) {
-      cells.forEach((cell, i) => {
-        cell.disabled = board[i] !== "";
-      });
-
-      statusText.textContent = "Your turn, superstar! ✨";
-
-      setTurn(true);
-    }
-
-  }, 450);
-}
-
-// Reset board
-function resetBoard() {
   board = ["", "", "", "", "", "", "", "", ""];
+
   gameOver = false;
 
+  robotThinking = false;
+
   cells.forEach(cell => {
+
     cell.textContent = "";
+
     cell.disabled = false;
 
-    cell.classList.remove(
-      "x",
-      "o",
-      "winning",
-      "pop-in"
-    );
+    cell.className = "cell";
+
   });
 
-  resultPanel.classList.add("hidden");
+  resultArea.classList.remove("show");
 
-  statusText.textContent = "Your move, superstar! ✨";
+  resetRobot();
 
-  setTurn(true);
+  updateRobot("Ready for another round? LET'S GO! 🎮");
+
+  playSound(550);
+
 }
 
-// Event listeners
-cells.forEach(cell => {
-  cell.addEventListener("click", handleHumanMove);
+restartBtn.addEventListener("click", restartGame);
+
+
+// =====================================
+// DIFFICULTY SELECTION
+// =====================================
+
+difficultyButtons.forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    difficulty = button.dataset.level;
+
+    difficultyButtons.forEach(btn => {
+      btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    const messages = {
+
+      easy: "Noob mode activated! 🍬",
+
+      medium: "Okay... things are getting serious! ⚡",
+
+      hard: "YOU HAVE CHOSEN DEATH. 👾"
+
+    };
+
+    restartGame();
+
+    updateRobot(messages[difficulty]);
+
+  });
+
 });
 
-playAgain.addEventListener("click", resetBoard);
 
-// Start game
-resetBoard();
+// =====================================
+// INITIAL MESSAGE
+// =====================================
 
+updateRobot("Hey human! Ready to lose? 👾");
