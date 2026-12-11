@@ -1,63 +1,97 @@
-#🎀 Tic Tac Toe ♡
-A tiny game, a little competition, and lots of fun!
+# 🎮 PIXEL POP — Tic Tac Toe
 
-Welcome to my cute little Tic Tac Toe game! 💗
-A simple browser game where you can challenge a computer opponent, test your strategy, and hopefully win!
+\<p align="center">   \<strong>A colorful Tic Tac Toe experience with a playful arcade twist!\</strong> \</p>
 
-🌷 About
-This project is a classic Tic Tac Toe game built with HTML, CSS, and JavaScript.
+\<p align="center">   🟡 Easy · 🟠 Medium · 🔴 Hard \</p>
 
-You play as X, while the computer plays as O.
-Choose your difficulty level and see if you can beat the computer!
+---
 
-✨ Features
-🎮 Play against a computer opponent
-🌱 Three difficulty levels: Easy, Medium, and Hard
-🤖 Smart AI opponent
-💬 Funny messages when you win, lose, or draw
-🏆 Scoreboard to keep track of your games
-🔄 Reset and play again anytime
-🎀 Cute and friendly design
-🛠️ Built With
-HTML – Game structure
-CSS – Styling and visual design
-JavaScript – Game logic and AI
-🎀 A Little Tour
-File	Description
-index.html	The structure of the game
-style.css	The design and styling
-script.js	Game logic and computer AI
-💻 Run Locally
-Want to try the game on your computer?
+## ✨ About The Game
 
-Clone this repository:
+**PIXEL POP** is a fun and interactive Tic Tac Toe game built with HTML, CSS, and JavaScript.
 
-git clone https://github.com/Gunayrahimi/Tic-Tac-Toe-Game.git
-Open the project folder.
+Challenge the computer, test your strategy, and enjoy a retro-inspired arcade atmosphere with colorful neon visuals, sound effects, animations, and funny reactions!
 
-Open index.html in your browser.
+Whether you're a casual player or a strategy master, there's a difficulty level waiting for you.
 
-Start playing! ♡
+## 🚀 Features
 
-🌱 What I'm Learning
-This project is part of my journey as a Computer Engineering student.
+- 🤖 **Player vs Computer** — Play against an AI opponent.
+- 🎯 **Three Difficulty Levels**
+  - 🟢 Easy: A relaxed game for beginners.
+  - 🟡 Medium: A balanced challenge with occasional AI mistakes.
+  - 🔴 Hard: A much tougher opponent using strategic decision-making.
+- 🔊 **Sound Effects** — Audio feedback during gameplay.
+- ✨ **Animations & Particles** — Colorful visual effects.
+- 🤖 **Robot Reactions** — The computer reacts to game outcomes.
+- 😂 **Funny Messages** — Enjoy playful messages when you win, lose, or draw.
+- 🏆 **Score Tracking** — Keep track of your game results.
+- 💾 **Saved Scores** — Your scores are stored locally in the browser.
+- 📱 **Responsive Design** — Play on different screen sizes.
 
-While building it, I'm practicing:
+## 🛠️ Built With
 
-JavaScript programming
-Problem-solving and logical thinking
-Working with HTML and CSS
-Using Git and GitHub
-Understanding basic AI algorithms
-💭 Future Dreams
-There are still more cute ideas to add!
+| Technology | Purpose                                    |
+| ---------- | ------------------------------------------ |
+| HTML5      | Game structure                             |
+| CSS3       | Styling, animations, and responsive layout |
+| JavaScript | Game logic, AI, and interactions           |
 
-More animations ✨
-A little robot companion 🤖
-Different color themes 🎨
-Sound effects 🎵
-Game statistics 📊
-💌 A Little Note
-Made with curiosity, code, and a little bit of love. ♡
+## 🎨 Design
 
-Thanks for stopping by! Hope you have fun playing! 🌸
+PIXEL POP features a retro arcade-inspired interface with:
+
+- Neon colors and glowing effects
+- Dark purple background
+- Animated visual elements
+- Pixel-inspired typography
+- A playful gaming atmosphere
+
+## ▶️ How to Play
+
+1. Open the game in your browser.
+2. Choose your difficulty level.
+3. Click on an empty square to place your mark.
+4. The computer will make its move.
+5. Get three marks in a row to win!
+
+## 📂 Project Structure
+
+```text
+Tic-Tac-Toe-Game/
+│
+├── index.html
+├── style.css
+├── script.js
+└── README.md
+```
+
+## 💻 Run Locally
+
+1. Clone this repository:
+
+```bash
+git clone https://github.com/Gunayrahimi/Tic-Tac-Toe-game.git
+```
+
+2. Open the project folder.
+3. Open `index.html` in your browser.
+
+You can also use the **Live Server** extension in Visual Studio Code.
+
+## 🌟 Future Improvements
+
+Some ideas for future versions:
+
+- More game themes
+- Additional AI personalities
+- Multiplayer mode
+- More sound and animation effects
+
+---
+
+\<p align="center">
+&#x20; \<strong>Made with ❤️ and JavaScript\</strong>
+&#x20; \<br>
+&#x20; \<em>Think fast. Make your move. Beat the machine!\</em> 🤖
+\</p>
