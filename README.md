@@ -1,4 +1,4 @@
-🎀 Tic Tac Toe ♡
+#🎀 Tic Tac Toe ♡
 A tiny game, a little competition, and lots of fun!
 
 Welcome to my cute little Tic Tac Toe game! 💗
