@@ -33,6 +33,6 @@ Inspired by classic arcade games, PIXEL POP combines neon colors, playful animat
 
 ---
 
-**Made with ❤️ by Gunay Rahimi**
+**Made with ❤️ by Gunay**
 
 *One more game. One more chance to win!* ✨
