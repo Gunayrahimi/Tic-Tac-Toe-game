@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe - Chaos Mode</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="game-container">
+
+    <header>
+      <p class="tag">PLAYER VS. MACHINE ✦</p>
+      <h1>TIC <span>✦</span> TAC TOE</h1>
+      <p class="subtitle">A tiny game. A very dramatic computer.</p>
+    </header>
+
+    <section class="game-card">
+
+      <div class="top-bar">
+        <label for="difficulty">CHOOSE BOT MOOD:</label>
+        <select id="difficulty">
+          <option value="easy">🌱 Easy peasy</option>
+          <option value="medium" selected>😼 Medium menace</option>
+          <option value="hard">👑 Hard mode</option>
+        </select>
+      </div>
+
+      <div class="players">
+        <div class="player active" id="humanPlayer">
+          <span class="avatar">✿</span>
+          <div>
+            <strong>YOU</strong>
+            <small>Player 1 · X</small>
+          </div>
+        </div>
+
+        <span class="versus">VS</span>
+
+        <div class="player" id="computerPlayer">
+          <span class="avatar bot">🤖</span>
+          <div>
+            <strong>THE BOT</strong>
+            <small>Computer · O</small>
+          </div>
+        </div>
+      </div>
+
+      <p class="status" id="status">Your move, superstar! ✨</p>
+
+      <div class="board" id="board">
+        <button class="cell" data-index="0"></button>
+        <button class="cell" data-index="1"></button>
+        <button class="cell" data-index="2"></button>
+        <button class="cell" data-index="3"></button>
+        <button class="cell" data-index="4"></button>
+        <button class="cell" data-index="5"></button>
+        <button class="cell" data-index="6"></button>
+        <button class="cell" data-index="7"></button>
+        <button class="cell" data-index="8"></button>
+      </div>
+
+      <div class="result hidden" id="result">
+        <div class="result-emoji" id="resultEmoji">🎉</div>
+        <h2 id="resultTitle">YOU WIN!</h2>
+        <p id="resultMessage"></p>
+        <button id="playAgain">PLAY AGAIN ↗</button>
+      </div>
+
+      <div class="scoreboard">
+        <div class="score pink">
+          <span>✿</span>
+          <small>YOUR WINS</small>
+          <strong id="humanScore">0</strong>
+        </div>
+
+        <div class="score purple">
+          <span>☯</span>
+          <small>DRAWS</small>
+          <strong id="drawScore">0</strong>
+        </div>
+
+        <div class="score blue">
+          <span>🤖</span>
+          <small>BOT WINS</small>
+          <strong id="computerScore">0</strong>
+        </div>
+      </div>
+
+    </section>
+
+    <footer>MADE FOR FUN ✦ NO MERCY, LITTLE HUMAN</footer>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
